@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Sender AI</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .chat-container { border: 1px solid #ddd; height: 400px; overflow-y: auto; padding: 10px; margin-bottom: 10px; }
+        .message { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .user { background-color: #e3f2fd; text-align: right; }
+        .bot { background-color: #f5f5f5; }
+        input[type="text"] { width: 70%; padding: 10px; }
+        button { padding: 10px 20px; background-color: #2196f3; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Email Sender AI Assistant</h1>
+    <div id="chat" class="chat-container"></div>
+    <input type="text" id="question" placeholder="Sorunuzu yazın..." onkeypress="handleKeyPress(event)">
+    <button onclick="sendMessage()">Gönder</button>
+
+    <script>
+        function addMessage(message, isUser) {
+            const chat = document.getElementById('chat');
+            const div = document.createElement('div');
+            div.className = 'message ' + (isUser ? 'user' : 'bot');
+            div.textContent = message;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('question');
+            const question = input.value.trim();
+            if (!question) return;
+
+            addMessage(question, true);
+            input.value = '';
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+                const data = await response.json();
+                addMessage(data.answer, false);
+            } catch (error) {
+                addMessage('Hata: ' + error.message, false);
+            }
+        }
+    </script>
+</body>
+</html>
